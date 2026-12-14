@@ -3,19 +3,16 @@
 # ------------------------------------------------------------------------------
 # 链路：本机/手机 → 你的机场节点（前置过境）→ 实测存活的日本家宽节点 → 目标网站
 #
-# 【只需修改 1 处即可导入使用】：
-#   将下方 <填入你的机场订阅链接> 替换为你的真实 Clash 机场订阅链接，保存后导入客户端！
-#   （请勿将填入真实机场订阅后的文件上传到任何公开仓库或聊天群）
-#
-# 【自动保鲜说明】：
-#   - 机场节点：每 24 小时自动拉取刷新
-#   - 日本家宽：GitHub Actions 每 3 小时自动真测活更新，客户端每 3 小时自动拉取
+# 【防死锁说明】：
+#   - 两个 proxy-providers 均配置了 proxy: "前置"，避免国内直连机场订阅或 GitHub 超时；
+#   - 若你的机场订阅域名在国内无法直连，首次导入前需先有本地缓存 providers/airport.yaml
+#     （或使用内置机场节点快照的手机版配置），之后即可全自动通过前置保鲜。
 #
 # 【使用纪律】：
 #   1. 默认走「🎯 仅日本纯家宽(自动-宁断不串)」，全灭即拒连，绝不偷切机场或其他国家。
 #   2. 注册、登录、验证前，请切到「📌 日本纯家宽(手动钉死)」固定选一个节点，全程不换。
 #   3. 重要账号、银行支付、敏感密码切勿走志愿者家宽节点！
-#   4. 桌面 Clash Verge 如遇不通，请先关闭全局 Merge/Script 覆写，TUN 栈选 system/mixed（勿选 gvisor）。
+#   4. 桌面 Clash Verge 请关闭全局 Merge/Script 覆写，TUN 栈选 system/mixed（勿选 gvisor）。
 # ==============================================================================
 
 mixed-port: 7897
@@ -24,8 +21,6 @@ mode: rule
 log-level: info
 ipv6: false
 
-# DNS 必须跟随当前所选出口解析，防“日本 IP + 国内/机场 DNS”出卖地理位置；
-# proxy-server-nameserver 走直连 DNS，防止 TUN 模式下前置机场域名解析死锁。
 dns:
   enable: true
   ipv6: false
@@ -47,20 +42,23 @@ proxy-providers:
     url: "<填入你的机场订阅链接>"
     interval: 86400
     path: ./providers/airport.yaml
+    proxy: "前置"
+    header:
+      User-Agent:
+        - "clash-verge/v2.2.3"
     health-check:
       enable: true
       url: "https://1.1.1.1/cdn-cgi/trace"
       expected-status: 200
       interval: 180
 
-  # 2. 自动保鲜的纯日本家宽节点池（不含个人凭据，每 3 小时自动真测活更新）
-  # 若 jsDelivr 偶尔缓存或拉取慢，可把下方 url 换成 GitHub Raw：
-  # https://raw.githubusercontent.com/lzpyyy/vpngate-jp-sub/main/vpngate-jp.yaml
+  # 2. 自动保鲜的纯日本家宽节点池（走机场「前置」直接拉 GitHub Raw，零缓存且不受墙干扰）
   jp-home:
     type: http
-    url: "https://cdn.jsdelivr.net/gh/lzpyyy/vpngate-jp-sub@main/vpngate-jp.yaml"
+    url: "https://raw.githubusercontent.com/lzpyyy/vpngate-jp-sub/main/vpngate-jp.yaml"
     interval: 10800
     path: ./providers/vpngate-jp.yaml
+    proxy: "前置"
     override:
       dialer-proxy: "前置"
     health-check:
