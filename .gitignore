@@ -1,0 +1,10 @@
+# 临时文件与本地缓存
+scripts/ip_check_cache.json
+*.tmp.*
+__pycache__/
+*.pyc
+
+# 切勿把含真实机场订阅链接的本地私有配置误提交到公开仓库
+*.local.yaml
+my-*.yaml
+secret*.yaml

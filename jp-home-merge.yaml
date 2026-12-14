@@ -1,0 +1,159 @@
+# ==============================================================================
+# 日本家宽自动保鲜合并配置（电脑 Clash Verge Rev / 安卓 FlClash 通用）
+# ------------------------------------------------------------------------------
+# 链路：本机/手机 → 你的机场节点（前置过境）→ 实测存活的日本家宽节点 → 目标网站
+#
+# 【只需修改 1 处即可导入使用】：
+#   将下方 <填入你的机场订阅链接> 替换为你的真实 Clash 机场订阅链接，保存后导入客户端！
+#   （请勿将填入真实机场订阅后的文件上传到任何公开仓库或聊天群）
+#
+# 【自动保鲜说明】：
+#   - 机场节点：每 24 小时自动拉取刷新
+#   - 日本家宽：GitHub Actions 每 3 小时自动真测活更新，客户端每 3 小时自动拉取
+#
+# 【使用纪律】：
+#   1. 默认走「🎯 仅日本纯家宽(自动-宁断不串)」，全灭即拒连，绝不偷切机场或其他国家。
+#   2. 注册、登录、验证前，请切到「📌 日本纯家宽(手动钉死)」固定选一个节点，全程不换。
+#   3. 重要账号、银行支付、敏感密码切勿走志愿者家宽节点！
+#   4. 桌面 Clash Verge 如遇不通，请先关闭全局 Merge/Script 覆写，TUN 栈选 system/mixed（勿选 gvisor）。
+# ==============================================================================
+
+mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+
+# DNS 必须跟随当前所选出口解析，防“日本 IP + 国内/机场 DNS”出卖地理位置；
+# proxy-server-nameserver 走直连 DNS，防止 TUN 模式下前置机场域名解析死锁。
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  nameserver:
+    - https://8.8.8.8/dns-query#节点选择
+    - https://1.1.1.1/dns-query#节点选择
+  proxy-server-nameserver:
+    - 223.5.5.5
+    - 8.8.8.8
+  default-nameserver:
+    - 223.5.5.5
+
+proxy-providers:
+  # 1. 你的机场订阅（负责稳定过境前置）
+  airport:
+    type: http
+    url: "<填入你的机场订阅链接>"
+    interval: 86400
+    path: ./providers/airport.yaml
+    health-check:
+      enable: true
+      url: "https://1.1.1.1/cdn-cgi/trace"
+      expected-status: 200
+      interval: 180
+
+  # 2. 自动保鲜的纯日本家宽节点池（不含个人凭据，每 3 小时自动真测活更新）
+  # 若 jsDelivr 偶尔缓存或拉取慢，可把下方 url 换成 GitHub Raw：
+  # https://raw.githubusercontent.com/lzpyyy/vpngate-jp-sub/main/vpngate-jp.yaml
+  jp-home:
+    type: http
+    url: "https://cdn.jsdelivr.net/gh/lzpyyy/vpngate-jp-sub@main/vpngate-jp.yaml"
+    interval: 10800
+    path: ./providers/vpngate-jp.yaml
+    override:
+      dialer-proxy: "前置"
+    health-check:
+      enable: true
+      url: "https://1.1.1.1/cdn-cgi/trace"
+      expected-status: 200
+      interval: 180
+
+proxy-groups:
+  # 主切换入口
+  - name: "节点选择"
+    type: select
+    proxies:
+      - "🎯 仅日本纯家宽(自动-宁断不串)"
+      - "📌 日本纯家宽(手动钉死)"
+      - "🛡️ 日本家宽(含公共段备胎)"
+      - "✈️ 仅机场直连"
+      - REJECT
+
+  # 默认模式：只走真正的日本私人住宅节点，全灭即 REJECT，绝不偷切机场/他国
+  - name: "🎯 仅日本纯家宽(自动-宁断不串)"
+    type: fallback
+    url: "https://1.1.1.1/cdn-cgi/trace"
+    expected-status: 200
+    interval: 180
+    lazy: false
+    proxies:
+      - "🏠 日本纯家宽-测速优选"
+      - REJECT
+
+  # 备胎模式：纯家宽全灭时回落筑波公共段，仍限日本出口且不切机场
+  - name: "🛡️ 日本家宽(含公共段备胎)"
+    type: fallback
+    url: "https://1.1.1.1/cdn-cgi/trace"
+    expected-status: 200
+    interval: 180
+    lazy: false
+    proxies:
+      - "🏠 日本纯家宽-测速优选"
+      - "🏢 日本公共段备胎"
+      - REJECT
+
+  # 手动钉死：注册/登录前在此选定单个纯家宽节点，全程固定不跳 IP
+  - name: "📌 日本纯家宽(手动钉死)"
+    type: select
+    use:
+      - jp-home
+    exclude-filter: "pubvpn"
+    proxies:
+      - REJECT
+
+  # 自动测速筛选最快存活的日本私人住宅节点（排除筑波公共段）
+  - name: "🏠 日本纯家宽-测速优选"
+    type: url-test
+    url: "https://1.1.1.1/cdn-cgi/trace"
+    expected-status: 200
+    interval: 180
+    tolerance: 80
+    lazy: false
+    use:
+      - jp-home
+    exclude-filter: "pubvpn"
+
+  # 筑波大学公共中继段（高共用度，仅作备胎）
+  - name: "🏢 日本公共段备胎"
+    type: url-test
+    url: "https://1.1.1.1/cdn-cgi/trace"
+    expected-status: 200
+    interval: 180
+    tolerance: 80
+    lazy: false
+    use:
+      - jp-home
+    filter: "pubvpn"
+
+  # 前置跳板：自动挑选最稳的机场过境节点
+  - name: "前置"
+    type: url-test
+    url: "https://1.1.1.1/cdn-cgi/trace"
+    expected-status: 200
+    interval: 180
+    tolerance: 80
+    lazy: false
+    use:
+      - airport
+
+  # 日常需要高速上网时可随时切回纯机场
+  - name: "✈️ 仅机场直连"
+    type: select
+    proxies:
+      - "前置"
+    use:
+      - airport
+
+rules:
+  - MATCH,节点选择

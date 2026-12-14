@@ -1,0 +1,62 @@
+name: 每 3 小时自动测活并更新日本家宽节点池
+
+on:
+  schedule:
+    # 每 3 小时的第 17 分钟运行（避开整点高峰）
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-jp-sub
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 下载并校验 Mihomo 内核 (v1.19.35)
+        run: |
+          set -euo pipefail
+          MIHOMO_URL="https://github.com/MetaCubeX/mihomo/releases/download/v1.19.35/mihomo-linux-amd64-v1.19.35.gz"
+          MIHOMO_SHA256="1230ba33f77f9da3a79583a4ebaacf12c4fb61884a4e9f178e96ced3f685f72a"
+          curl -fSL "$MIHOMO_URL" -o /tmp/mihomo.gz
+          echo "${MIHOMO_SHA256}  /tmp/mihomo.gz" | sha256sum -c -
+          gunzip -f /tmp/mihomo.gz
+          chmod +x /tmp/mihomo
+          /tmp/mihomo -v
+
+      - name: 拉取日本节点并用 Mihomo 并发真测活
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_jp_pool.py \
+            --mihomo /tmp/mihomo \
+            --out vpngate-jp.yaml \
+            --status status.json \
+            --top-n 30 \
+            --max-pubvpn 3 \
+            --timeout 14 \
+            --max-workers 8 \
+            --keep-on-empty
+
+      - name: 如有更新则自动提交并推送
+        run: |
+          set -euo pipefail
+          if git diff --quiet vpngate-jp.yaml status.json; then
+            echo "节点池无变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vpngate-jp.yaml status.json
+          ALIVE=$(python3 -c 'import json; d=json.load(open("status.json")); print(f"JP纯家宽:{d[\"alive_private_jp\"]} 备胎:{d[\"alive_pubvpn_backup\"]}")' 2>/dev/null || echo "updated")
+          git commit -m "chore: 自动更新日本家宽节点池 (${ALIVE})"
+          git pull --rebase origin main || true
+          git push origin main

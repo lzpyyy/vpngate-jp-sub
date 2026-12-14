@@ -1,0 +1,141 @@
+{
+  "updated_at_utc": "2026-12-14T02:51:02Z",
+  "candidates": 26,
+  "alive_total": 12,
+  "alive_private_jp": 10,
+  "alive_pubvpn_backup": 2,
+  "nodes": [
+    {
+      "name": "JP-08-vpn525364126-d5c8",
+      "tier": 0,
+      "is_pubvpn": false,
+      "latency_ms": 1125,
+      "exit_ip": "126.150.102.96",
+      "isp": "SoftBank Corp.",
+      "city": "Minato",
+      "proxy": false,
+      "hosting": false
+    },
+    {
+      "name": "JP-07-vpn737708644-5bfa",
+      "tier": 0,
+      "is_pubvpn": false,
+      "latency_ms": 1125,
+      "exit_ip": "111.217.232.189",
+      "isp": "Sony Network Communications Inc",
+      "city": "Gohongi",
+      "proxy": false,
+      "hosting": false
+    },
+    {
+      "name": "JP-06-vpn955024862-b2a9",
+      "tier": 0,
+      "is_pubvpn": false,
+      "latency_ms": 1672,
+      "exit_ip": "117.109.154.38",
+      "isp": "Kintetsu Cable Network Co., Ltd.",
+      "city": "Kishiwada",
+      "proxy": false,
+      "hosting": false
+    },
+    {
+      "name": "JP-04-vpn110060260-c828",
+      "tier": 0,
+      "is_pubvpn": false,
+      "latency_ms": 2187,
+      "exit_ip": "59.135.173.211",
+      "isp": "DION (KDDI CORPORATION)",
+      "city": "Mizuhocho",
+      "proxy": false,
+      "hosting": false
+    },
+    {
+      "name": "JP-20-vpn281431237-67a0",
+      "tier": 1,
+      "is_pubvpn": false,
+      "latency_ms": 781,
+      "exit_ip": "221.132.110.237",
+      "isp": "ICC Corporation",
+      "city": "Ichinomiya",
+      "proxy": true,
+      "hosting": false
+    },
+    {
+      "name": "JP-15-vpn818917553-e087",
+      "tier": 1,
+      "is_pubvpn": false,
+      "latency_ms": 1280,
+      "exit_ip": "60.127.143.10",
+      "isp": "SoftBank Corp.",
+      "city": "Minato-ku",
+      "proxy": true,
+      "hosting": false
+    },
+    {
+      "name": "JP-17-vpn987180915-ab0f",
+      "tier": 1,
+      "is_pubvpn": false,
+      "latency_ms": 1297,
+      "exit_ip": "106.168.192.30",
+      "isp": "Kddi Corporation",
+      "city": "Yokohama",
+      "proxy": true,
+      "hosting": false
+    },
+    {
+      "name": "JP-22-vpn388072280-264b",
+      "tier": 1,
+      "is_pubvpn": false,
+      "latency_ms": 1500,
+      "exit_ip": "111.96.156.52",
+      "isp": "Kddi Corporation",
+      "city": "Kanagawa",
+      "proxy": true,
+      "hosting": false
+    },
+    {
+      "name": "JP-26-vpn124639907-580d",
+      "tier": 1,
+      "is_pubvpn": false,
+      "latency_ms": 1937,
+      "exit_ip": "124.45.131.181",
+      "isp": "NTT-ME Corporation",
+      "city": "Tokyo",
+      "proxy": true,
+      "hosting": false
+    },
+    {
+      "name": "JP-24-vpn734400782-9fb2",
+      "tier": 1,
+      "is_pubvpn": false,
+      "latency_ms": 3030,
+      "exit_ip": "116.94.143.239",
+      "isp": "QTnet, Inc.",
+      "city": "Kasuga",
+      "proxy": true,
+      "hosting": false
+    },
+    {
+      "name": "JP-14-pubvpn-40-8c36",
+      "tier": 3,
+      "is_pubvpn": true,
+      "latency_ms": 1812,
+      "exit_ip": "219.100.37.233",
+      "isp": "SoftEther",
+      "city": "Chiyoda City",
+      "proxy": true,
+      "hosting": false
+    },
+    {
+      "name": "JP-13-pubvpn-119-4259",
+      "tier": 3,
+      "is_pubvpn": true,
+      "latency_ms": 4827,
+      "exit_ip": "219.100.37.240",
+      "isp": "SoftEther",
+      "city": "Matsushige",
+      "proxy": true,
+      "hosting": false
+    }
+  ]
+}
